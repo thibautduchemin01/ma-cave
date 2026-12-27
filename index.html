@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Ma cave à vins</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma cave"><meta name="theme-color" content="#4b0f26">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<style>
+@font-face{font-family:"Bodoni Moda";font-weight:600;src:url(titre-600.woff2);font-display:swap}
+@font-face{font-family:"Instrument Sans";font-weight:400;src:url(texte-400.woff2);font-display:swap}
+@font-face{font-family:"Instrument Sans";font-weight:500;src:url(texte-500.woff2);font-display:swap}
+@font-face{font-family:"Instrument Sans";font-weight:600;src:url(texte-600.woff2);font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0b12);--panel:light-dark(#f7edf1,#2b1520);--ink:light-dark(#260d18,#f8eaf0);--soft:light-dark(#70505e,#c5a3b1);--line:light-dark(#e5d2da,#472735);--vin:light-dark(#7a1738,#f0a3bb);--cave:#4b0f26;--cire:#e2e46c;
+--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+body.fige{overflow:hidden}
+h1,h2,h3{font-family:"Bodoni Moda",Didot,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:28px}h3{font-size:21px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--vin);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border:0;border-radius:8px;background:var(--panel);color:var(--ink);font-weight:600;text-align:center}
+.btn.fort{background:#7a1738;color:#fff}.btn.cire{background:var(--cire);color:#260d18}
+.btn[disabled]{opacity:.5}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.soft{color:var(--soft)}
+[hidden]{display:none!important}
+.w{width:min(100%,880px);margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+main{padding-bottom:calc(104px + var(--bot))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#haut{background:var(--cave);color:#fff;padding-top:calc(16px + var(--top));padding-bottom:20px}
+#haut h1{font-size:36px}#haut p{color:#efcbd8;margin-top:4px}
+#casier{margin-top:16px;background:#2a0614;border-radius:10px;padding:8px;overflow:hidden}
+.rang{display:flex;justify-content:center;gap:4px;margin-top:-4px}.rang:first-child{margin-top:0}
+.cul{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;background:#1c030c;box-shadow:inset 0 3px 6px #0008;color:#fff;font-size:13px;font-weight:600}
+button.cul{background:radial-gradient(circle at 36% 30%,#fff7 0 6%,#fff0 26%),radial-gradient(circle,var(--c) 0 52%,color-mix(in srgb,var(--c),#000 38%) 56% 100%);color:var(--t);box-shadow:0 3px 5px #0009}
+button.cul.mur{outline:3px solid var(--cire);outline-offset:-3px}
+#legende{font-size:14px;margin-top:10px!important}
+#note{background:var(--cire);color:#260d18;padding:calc(6px + var(--top)) 0 6px;font-size:15px}#noteT{display:flex;align-items:center;justify-content:space-between;gap:12px}#note:not([hidden])+#haut{padding-top:16px}
+</style>
+<div id="note" hidden><div class="w" id="noteT"></div></div>
+<header id="haut"><div class="w"><h1>Ma cave</h1><p id="compte">Ouverture de la cave…</p><div id="casier"></div><p id="legende"></p></div></header>
+
+<style>
+.vue{padding-top:18px}
+#cherche{width:100%;height:48px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 14px}
+.filtres{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.filtres::-webkit-scrollbar{display:none}
+.filtres select{flex:none;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;max-width:190px}
+.filtres select.on{background:#7a1738;color:#fff;border-color:#7a1738}
+.vin{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0}
+.vin svg{width:26px;height:64px}.vin b{display:block;font:600 19px/1.15 "Bodoni Moda",Didot,serif;overflow-wrap:anywhere}
+.vin small{display:block;font-size:14.5px;color:var(--soft)}
+.vin .q{font:600 26px/1 "Bodoni Moda",Didot,serif;text-align:end}.vin .q i{display:block;font:400 13px/1.3 "Instrument Sans",sans-serif;color:var(--soft)}
+.etat{font-weight:600;color:var(--ink)!important}.etat.vite,.etat.passe{color:var(--vin)!important}
+.vide{text-align:center;padding:34px 0;display:grid;gap:14px;justify-items:center}.vide p{max-width:40ch}
+.vide .btn{width:min(100%,320px)}
+.groupe{margin-top:26px}.groupe:first-of-type{margin-top:0}
+</style>
+<main class="w">
+<section class="vue" id="v-cave">
+ <div id="outils"><label class="vh" for="cherche">Rechercher</label><input id="cherche" type="search" placeholder="Domaine, appellation, cépage, plat…" autocomplete="off">
+ <div class="filtres" id="filtres"></div></div>
+ <div id="liste"></div>
+</section>
+<section class="vue" id="v-boire" hidden></section>
+<style>
+.mets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.mets .btn{font-weight:500;padding:8px 14px;min-height:44px}.mets .on{background:#7a1738;color:#fff}
+.ligne{display:flex;gap:8px;margin-top:14px}.ligne input{flex:1;height:48px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 14px}
+.avis{background:var(--panel);border-radius:8px;padding:14px 16px;margin:0 0 6px}
+</style>
+<section class="vue" id="v-accords" hidden>
+ <h2>Qu'y a-t-il au menu ?</h2>
+ <form class="ligne" id="formPlat"><label class="vh" for="plat">Plat</label><input id="plat" placeholder="Gigot, saint-jacques, comté…" autocomplete="off"><button class="btn fort">Chercher</button></form>
+ <div class="mets" id="mets"></div>
+ <button class="btn cire" id="sommelier" data-a="sommelier" style="width:100%">Copier ma cave et la question pour Claude</button>
+ <p class="soft" id="aideSom" style="font-size:14.5px;margin-top:8px">Collez ensuite le texte dans l'app Claude : elle choisira parmi vos bouteilles.</p>
+ <div id="accords" style="margin-top:18px" aria-live="polite"></div>
+</section>
+<style>
+.chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 28px}
+.chiffres b{display:block;font:600 clamp(24px,7.5vw,38px)/1.1 "Bodoni Moda",Didot,serif;color:var(--vin)}
+.chiffres span{font-size:14px;color:var(--soft)}
+.barre{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.barre i{display:block;height:16px;border-radius:3px;background:var(--c,#a3264f)}.barre b{text-align:end}
+.bloc{margin-top:30px;display:grid;gap:10px}.bloc h3{margin-bottom:2px}
+.gestes{display:flex;flex-wrap:wrap;gap:8px}
+.choix{display:flex;gap:12px;align-items:flex-start;padding:10px 0}.choix input{flex:none;width:24px;height:24px;margin:0;accent-color:#a3264f}.choix small{display:block;font-size:14.5px}
+.copie{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}.copie .btn{flex:none}
+.trace{border-bottom:1px solid var(--line);padding:10px 0}
+</style>
+<section class="vue" id="v-bilan" hidden>
+ <h2>Bilan de la cave</h2><div id="stats"></div>
+<div class="bloc"><h3>Sauvegarde</h3><p class="soft">Vos vins et vos photos ne sont que sur ce téléphone. Créez une sauvegarde de temps en temps et rangez-la dans Fichiers ou iCloud Drive : elle permet de tout retrouver sur un autre téléphone.</p><p id="derniere"></p>
+ <div class="gestes"><button class="btn fort" data-a="json">Créer une sauvegarde</button><label class="btn" for="restaure">Restaurer</label><input class="vh" id="restaure" type="file" accept=".json,application/json"><button class="btn" data-a="csv">Exporter en CSV</button></div>
+ <label class="choix" for="auto"><input type="checkbox" id="auto" checked><span>Enregistrer un fichier après chaque vin ajouté<small class="soft">La fenêtre de partage s'ouvre toute seule : choisissez « Enregistrer dans Fichiers », puis « Remplacer ». Ce fichier contient les fiches, sans les photos.</small></span></label></div>
+ <div class="bloc"><h3>Copies automatiques</h3><p class="soft">Une copie des fiches est gardée dans l'application à chaque vin ajouté ou supprimé. Les 10 dernières servent à corriger une erreur, pas à remplacer un téléphone perdu.</p><div id="copies"></div></div>
+ <div class="bloc" id="installer"><h3>Installer sur l'iPhone</h3><p class="soft">Dans Safari, touchez Partager puis « Sur l'écran d'accueil ». Ouvrez ensuite toujours l'application par son icône : elle a sa propre mémoire, séparée de celle de Safari.</p></div>
+</section>
+</main>
+
+<style>
+#nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--bot);z-index:5}
+#nav div{display:grid;grid-template-columns:1fr 1fr 72px 1fr 1fr;max-width:560px;margin:auto;align-items:center}
+#nav button{height:60px;border:0;background:none;font-size:13px;color:var(--soft);display:grid;place-items:center;align-content:center;gap:3px}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav [aria-current]{color:var(--vin);font-weight:600}
+#nav .plus{width:56px;height:56px;margin:auto;border-radius:50%;background:#7a1738;color:#fff}
+#toast{position:fixed;inset:auto 16px calc(80px + var(--bot));margin:auto;max-width:440px;background:#260d18;color:#fff;border-radius:8px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;z-index:9;box-shadow:0 6px 20px #0006}
+#toast span{flex:1}#toast button{min-height:44px;border:0;background:none;color:var(--cire);font-weight:600;padding:0 12px}
+</style>
+<nav id="nav" aria-label="Sections"><div>
+<button data-t="cave"><svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="4"/><circle cx="17" cy="8" r="4"/><circle cx="12" cy="17" r="4"/></svg>Cave</button>
+<button data-t="boire"><svg viewBox="0 0 24 24"><path d="M7 3h10l1 6a6 6 0 0 1-12 0zM12 15v6M8 21h8"/></svg>À boire</button>
+<button class="plus" data-a="ajout" aria-label="Ajouter un vin"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+<button data-t="accords"><svg viewBox="0 0 24 24"><path d="M6 3v7a2.500 2.500 0 0 0 5 0V3M8.500 12v9M17 21V3c-3 2-4 5-4 10h4"/></svg>Accords</button>
+<button data-t="bilan"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg>Bilan</button>
+</div></nav>
+
+<style>
+dialog{border:0;padding:0;margin:0 auto;width:min(100%,680px);max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#1a0510b0}
+.tete{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--cave);color:#fff;padding:calc(8px + var(--top)) 16px 8px}
+.tete b{font:600 20px/1.2 "Bodoni Moda",Didot,serif}.tete button{min-height:44px;border:0;background:none;color:#fff;font-weight:600;padding:0 6px}
+.corps{padding:18px 16px calc(30px + var(--bot))}
+.photo{width:100%;max-height:340px;object-fit:contain;background:#2a0614;display:block}
+.fiche h2{font-size:32px}.fiche .soft{margin-top:6px}
+.temps{margin:22px 0;background:var(--panel);border-radius:10px;padding:16px}
+.piste{position:relative;height:18px;border-radius:4px;background:var(--line);margin:34px 0 8px}
+.piste i{position:absolute;inset-block:0;background:#a3264f;border-radius:4px}
+.piste u{position:absolute;top:-5px;width:4px;height:28px;margin-left:-2px;background:var(--ink)}
+.piste em{position:absolute;bottom:26px;transform:translateX(-50%);font:600 13px/1 "Instrument Sans",sans-serif;white-space:nowrap}
+.bornes{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.profil{display:grid;grid-template-columns:5.500em minmax(0,1fr) 7em;gap:8px 12px;align-items:center;font-size:15px}
+.profil i{display:flex;gap:4px}.profil i s{flex:1;height:10px;border-radius:2px;background:var(--line)}.profil i s.p{background:#a3264f}
+dl{display:grid;grid-template-columns:minmax(0,8.500em) minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.fiche section{margin-top:26px;display:grid;gap:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions .large{grid-column:1/-1}
+</style>
+<dialog id="fiche" class="fiche" aria-label="Fiche du vin"><div id="ficheC"></div></dialog>
+
+<style>
+.scan{background:var(--cave);color:#fff;padding:18px 16px 20px;display:grid;gap:12px}
+.scan .btn{width:100%}.scan .clair{background:#ffffff1f;color:#fff}
+#aide{display:grid;border-top:1px solid #ffffff38}#aide summary{min-height:48px;padding:12px 0;font-weight:600;cursor:pointer}#aide ol{margin:0 0 12px;padding-left:22px}#aide .btn{margin-bottom:12px}#aide label{display:block;font-size:14.5px;margin-bottom:5px}#aide textarea{width:100%;border:0;border-radius:8px;padding:10px 12px;background:#fff;color:#260d18;margin-bottom:12px}#aide :focus-visible,.tete :focus-visible{outline-color:var(--cire)}
+.vues{display:flex;gap:8px}.vues img{height:110px;border-radius:6px;max-width:32%;object-fit:cover}
+fieldset{border:0;padding:0;margin:0 0 28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+legend{font:600 22px/1.2 "Bodoni Moda",Didot,serif;padding:0;margin-bottom:12px}
+.ch{display:grid;gap:5px;align-content:start}.ch.l{grid-column:1/-1}
+.ch label{font-size:14.500px;font-weight:500}.ch .est{color:var(--vin);font-weight:600;font-size:13px;margin-left:6px}
+.ch input,.ch select,.ch textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 12px;-webkit-appearance:none;appearance:none}
+.ch select{background-image:linear-gradient(45deg,#0000 50%,currentColor 50%),linear-gradient(-45deg,#0000 50%,currentColor 50%);background-size:6px 6px;background-position:right 18px center,right 12px center;background-repeat:no-repeat;padding-right:30px}
+.ch input[type=range]{appearance:auto;-webkit-appearance:auto;accent-color:#a3264f;padding:0;border:0;background:none;min-height:44px}
+.ch.l.r{grid-template-columns:5.500em minmax(0,1fr) 7em;align-items:center}.ch.r output{font-size:14px;color:var(--soft)}
+.err{color:var(--vin);font-weight:600}
+.valide{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + var(--bot));z-index:2}
+.valide .btn{width:100%}
+</style>
+<dialog id="saisie" aria-label="Saisie d'un vin">
+ <div class="tete"><button type="button" data-a="ferme">Annuler</button><b id="titreSaisie">Nouveau vin</b><span style="width:56px"></span></div>
+ <div class="scan">
+  <div class="vues" id="vues" hidden></div>
+  <p id="scanT" role="status"></p>
+  <label class="btn cire" for="photo2" id="btnPhoto">Photographier l'étiquette</label>
+  <details id="aide"><summary>Remplir la fiche avec l'app Claude</summary>
+   <ol><li>Copiez la consigne.</li><li>Dans l'app Claude, collez-la, joignez la photo de l'étiquette et envoyez.</li><li>Copiez la réponse, revenez ici et collez-la.</li></ol>
+   <button type="button" class="btn clair" data-a="consigne">Copier la consigne</button>
+   <label for="colle">Réponse de Claude</label><textarea id="colle" rows="3" placeholder="Touchez longuement ici, puis Coller" autocomplete="off"></textarea>
+   <button type="button" class="btn clair" data-a="remplir">Remplir la fiche</button></details>
+ </div>
+ <form id="form" novalidate><div class="corps" id="champs"></div>
+ <div class="valide"><p class="err" id="err" role="alert" hidden></p><button class="btn fort">Enregistrer dans la cave</button></div></form>
+ <input class="vh" id="photo2" type="file" accept="image/*" multiple tabindex="-1">
+</dialog>
+<input class="vh" id="photo1" type="file" accept="image/*" multiple tabindex="-1">
+<datalist id="dl-app"></datalist><datalist id="dl-reg"></datalist>
+
+<script>
+/* Repères par appellation : nom|région|type|cépages|garde mini|idéal|maxi (années après la récolte)|température|corps|tanins|acidité|sucrosité|arômes|accords */
+const REPERES=`Pauillac|Bordeaux|rouge|Cabernet sauvignon, merlot, cabernet franc|8|15|25|17-18|5|4|3|Sec|Cassis, cèdre, graphite|Agneau rôti, côte de bœuf, gibier
+Margaux|Bordeaux|rouge|Cabernet sauvignon, merlot, petit verdot|7|13|22|17-18|4|3|3|Sec|Violette, fruits rouges, cèdre|Agneau, volaille rôtie, bœuf
+Saint-Julien|Bordeaux|rouge|Cabernet sauvignon, merlot|7|14|22|17-18|4|4|3|Sec|Cassis, tabac, cèdre|Agneau, bœuf rôti, canard
+Saint-Estèphe|Bordeaux|rouge|Cabernet sauvignon, merlot|8|14|24|17-18|5|4|3|Sec|Fruits noirs, épices, réglisse|Gibier, bœuf, agneau
+Haut-Médoc|Bordeaux|rouge|Cabernet sauvignon, merlot|4|8|14|17-18|4|3|3|Sec|Cassis, poivron, boisé|Bœuf grillé, agneau, fromage affiné
+Médoc|Bordeaux|rouge|Merlot, cabernet sauvignon|3|6|10|17-18|3|3|3|Sec|Fruits noirs, réglisse|Entrecôte, agneau, fromage
+Saint-Émilion|Bordeaux|rouge|Merlot, cabernet franc|4|8|14|17-18|4|3|3|Sec|Prune, truffe, épices|Canard, bœuf, champignons
+Saint-Émilion Grand Cru|Bordeaux|rouge|Merlot, cabernet franc|5|10|18|17-18|4|3|3|Sec|Prune, truffe, cacao|Canard, bœuf, truffe, champignons
+Pomerol|Bordeaux|rouge|Merlot, cabernet franc|6|12|20|17-18|5|3|3|Sec|Prune, violette, truffe|Canard, truffe, gibier, bœuf
+Pessac-Léognan|Bordeaux|rouge|Cabernet sauvignon, merlot|6|12|20|17-18|4|3|3|Sec|Fumé, tabac, fruits noirs|Bœuf, agneau, gibier
+Pessac-Léognan|Bordeaux|blanc|Sauvignon blanc, sémillon|3|7|14|11-13|4|0|3|Sec|Agrumes, acacia, toasté|Poisson en sauce, homard, volaille
+Bordeaux Supérieur|Bordeaux|rouge|Merlot, cabernet sauvignon|2|4|7|16-17|3|3|3|Sec|Fruits rouges, épices|Viande grillée, charcuterie, fromage
+Entre-Deux-Mers|Bordeaux|blanc|Sauvignon blanc, sémillon|1|2|3|9-11|2|0|4|Sec|Agrumes, buis, fleurs blanches|Huîtres, poisson grillé, chèvre
+Sauternes|Bordeaux|liquoreux|Sémillon, sauvignon blanc|5|15|35|8-10|5|0|3|Doux|Abricot confit, miel, safran|Foie gras, roquefort, tarte aux fruits
+Monbazillac|Sud-Ouest|liquoreux|Sémillon, muscadelle, sauvignon blanc|3|8|18|8-10|4|0|3|Doux|Miel, abricot, acacia|Foie gras, fromage bleu, dessert aux fruits
+Bergerac|Sud-Ouest|rouge|Merlot, cabernet sauvignon|2|4|7|16-17|3|3|3|Sec|Fruits rouges, épices|Canard, grillades, charcuterie
+Cahors|Sud-Ouest|rouge|Malbec, merlot, tannat|4|8|15|16-18|5|4|3|Sec|Mûre, violette, réglisse|Cassoulet, canard, bœuf, gibier
+Madiran|Sud-Ouest|rouge|Tannat, cabernet franc|5|10|17|17-18|5|5|4|Sec|Fruits noirs, épices, cacao|Magret de canard, cassoulet, gibier
+Jurançon|Sud-Ouest|liquoreux|Petit manseng, gros manseng|3|8|18|8-10|4|0|5|Moelleux|Ananas, mangue, miel|Foie gras, brebis, dessert aux fruits
+Gevrey-Chambertin|Bourgogne|rouge|Pinot noir|5|9|16|15-17|4|3|4|Sec|Cerise noire, réglisse, sous-bois|Bœuf bourguignon, gibier, époisses
+Chambolle-Musigny|Bourgogne|rouge|Pinot noir|4|9|16|15-17|3|2|4|Sec|Violette, framboise, sous-bois|Volaille, veau, gibier à plumes
+Vosne-Romanée|Bourgogne|rouge|Pinot noir|6|11|20|15-17|4|3|4|Sec|Cerise, épices, rose|Gibier, canard, volaille truffée
+Nuits-Saint-Georges|Bourgogne|rouge|Pinot noir|5|10|16|15-17|4|3|4|Sec|Cassis, cuir, réglisse|Gibier, bœuf, fromage affiné
+Beaune|Bourgogne|rouge|Pinot noir|3|7|12|15-16|3|2|4|Sec|Cerise, sous-bois|Volaille, veau, fromage
+Pommard|Bourgogne|rouge|Pinot noir|5|10|16|15-17|4|4|4|Sec|Mûre, cuir, chocolat|Bœuf, gibier, fromage affiné
+Volnay|Bourgogne|rouge|Pinot noir|4|8|14|15-16|3|2|4|Sec|Violette, groseille, épices|Volaille, veau, lapin
+Mercurey|Bourgogne|rouge|Pinot noir|3|5|10|15-16|3|2|4|Sec|Framboise, cerise|Volaille, charcuterie, porc
+Bourgogne|Bourgogne|rouge|Pinot noir|1|3|6|14-16|2|2|4|Sec|Cerise, framboise|Volaille, charcuterie, fromage
+Bourgogne|Bourgogne|blanc|Chardonnay|1|3|5|11-12|3|0|4|Sec|Pomme, fleurs blanches, noisette|Poisson, volaille à la crème, comté
+Chablis|Bourgogne|blanc|Chardonnay|1|4|7|10-11|3|0|5|Sec|Citron, pierre à fusil, pomme|Huîtres, fruits de mer, poisson, chèvre
+Chablis Premier Cru|Bourgogne|blanc|Chardonnay|3|7|12|11-12|3|0|5|Sec|Citron, craie, fleurs blanches|Homard, poisson noble, volaille à la crème
+Meursault|Bourgogne|blanc|Chardonnay|3|7|13|12-14|5|0|3|Sec|Noisette, beurre, amande|Homard, poisson en sauce, volaille à la crème
+Puligny-Montrachet|Bourgogne|blanc|Chardonnay|4|8|15|12-14|4|0|4|Sec|Aubépine, amande, silex|Homard, turbot, volaille truffée
+Chassagne-Montrachet|Bourgogne|blanc|Chardonnay|3|7|13|12-14|4|0|4|Sec|Acacia, noisette, miel|Poisson en sauce, veau, volaille
+Saint-Véran|Bourgogne|blanc|Chardonnay|1|3|5|11-12|3|0|4|Sec|Poire, acacia|Poisson, volaille, chèvre
+Pouilly-Fuissé|Bourgogne|blanc|Chardonnay|2|5|10|11-13|4|0|3|Sec|Amande, agrumes, pêche|Poisson en sauce, volaille à la crème
+Morgon|Beaujolais|rouge|Gamay|2|5|10|14-16|3|2|3|Sec|Cerise, abricot, kirsch|Charcuterie, volaille, bœuf
+Moulin-à-Vent|Beaujolais|rouge|Gamay|3|6|12|15-16|3|3|3|Sec|Cerise mûre, violette, épices|Bœuf, coq au vin, fromage
+Fleurie|Beaujolais|rouge|Gamay|1|3|7|13-15|2|1|4|Sec|Violette, framboise|Volaille, charcuterie, veau
+Côte-Rôtie|Vallée du Rhône|rouge|Syrah, viognier|6|12|22|16-18|4|4|3|Sec|Violette, olive, fumé|Gibier, bœuf, agneau
+Hermitage|Vallée du Rhône|rouge|Syrah|8|15|28|17-18|5|4|3|Sec|Fruits noirs, poivre, cuir|Gibier, bœuf, agneau
+Crozes-Hermitage|Vallée du Rhône|rouge|Syrah|2|4|8|16-17|3|3|3|Sec|Cassis, poivre, violette|Grillades, agneau, charcuterie
+Saint-Joseph|Vallée du Rhône|rouge|Syrah|2|5|10|16-17|3|3|3|Sec|Poivre, mûre, violette|Agneau, bœuf grillé, charcuterie
+Cornas|Vallée du Rhône|rouge|Syrah|6|12|20|17-18|5|5|3|Sec|Mûre, poivre, réglisse|Gibier, bœuf en daube
+Condrieu|Vallée du Rhône|blanc|Viognier|1|3|6|11-13|4|0|2|Sec|Abricot, violette, pêche|Homard, écrevisses, cuisine épicée, chèvre
+Châteauneuf-du-Pape|Vallée du Rhône|rouge|Grenache, syrah, mourvèdre|5|10|18|16-18|5|3|2|Sec|Fruits confits, garrigue, épices|Agneau, gibier, daube, truffe
+Gigondas|Vallée du Rhône|rouge|Grenache, syrah, mourvèdre|3|8|14|16-18|5|3|2|Sec|Kirsch, garrigue, épices|Daube, agneau, gibier
+Vacqueyras|Vallée du Rhône|rouge|Grenache, syrah, mourvèdre|3|5|10|16-17|4|3|2|Sec|Fruits noirs, garrigue|Agneau, grillades, daube
+Côtes-du-Rhône|Vallée du Rhône|rouge|Grenache, syrah|1|3|5|15-17|3|2|2|Sec|Fruits rouges, épices|Grillades, charcuterie, ratatouille
+Tavel|Vallée du Rhône|rose|Grenache, cinsault|1|2|4|11-13|3|1|3|Sec|Fraise, amande, épices|Cuisine épicée, grillades, bouillabaisse
+Bandol|Provence|rouge|Mourvèdre, grenache, cinsault|6|10|20|16-18|5|4|3|Sec|Mûre, cuir, garrigue|Agneau, daube, gibier
+Bandol|Provence|rose|Mourvèdre, cinsault, grenache|1|2|5|10-12|3|1|3|Sec|Pêche, agrumes, épices|Poisson grillé, bouillabaisse, légumes
+Côtes de Provence|Provence|rose|Grenache, cinsault, syrah|1|1|2|8-10|2|0|3|Sec|Pêche, agrumes, fleurs|Apéritif, salade, poisson grillé, légumes
+Cassis|Provence|blanc|Marsanne, clairette, ugni blanc|1|3|6|10-12|3|0|3|Sec|Miel, agrumes, iode|Bouillabaisse, poisson grillé, fruits de mer
+Pic Saint-Loup|Languedoc|rouge|Syrah, grenache, mourvèdre|2|5|10|16-17|4|3|3|Sec|Garrigue, fruits noirs, poivre|Agneau, grillades, daube
+Minervois|Languedoc|rouge|Syrah, grenache, carignan|2|4|8|16-17|3|3|3|Sec|Fruits noirs, garrigue|Grillades, cassoulet, charcuterie
+Corbières|Languedoc|rouge|Carignan, grenache, syrah|2|4|8|16-17|4|3|3|Sec|Fruits noirs, thym, épices|Grillades, cassoulet, agneau
+Maury|Roussillon|mute|Grenache noir|2|10|30|14-16|5|3|2|Doux|Cacao, pruneau, cerise|Chocolat, fromage bleu
+Banyuls|Roussillon|mute|Grenache noir|2|10|30|14-16|4|2|2|Doux|Cacao, figue, café|Chocolat, fromage bleu, foie gras
+Muscat de Beaumes-de-Venise|Vallée du Rhône|mute|Muscat à petits grains|1|2|5|7-9|3|0|2|Doux|Raisin frais, abricot, rose|Melon, dessert aux fruits, apéritif
+Sancerre|Loire|blanc|Sauvignon blanc|1|3|7|10-11|3|0|5|Sec|Pamplemousse, buis, silex|Chèvre, poisson, fruits de mer
+Sancerre|Loire|rouge|Pinot noir|2|4|8|14-15|2|2|4|Sec|Cerise, framboise|Volaille, veau, charcuterie
+Pouilly-Fumé|Loire|blanc|Sauvignon blanc|1|3|7|10-11|3|0|5|Sec|Silex, agrumes, fumé|Poisson, chèvre, fruits de mer
+Muscadet Sèvre et Maine|Loire|blanc|Melon de Bourgogne|1|2|5|9-10|2|0|5|Sec|Citron, iode, pomme verte|Huîtres, fruits de mer, poisson
+Vouvray|Loire|blanc|Chenin|3|8|18|9-11|3|0|5|Demi-sec|Coing, miel, pomme|Volaille à la crème, porc, chèvre, cuisine épicée
+Savennières|Loire|blanc|Chenin|5|9|18|11-13|4|0|5|Sec|Coing, cire, tilleul|Poisson en sauce, volaille à la crème
+Coteaux du Layon|Loire|liquoreux|Chenin|4|12|28|8-10|4|0|5|Doux|Coing, abricot, miel|Foie gras, fromage bleu, tarte aux fruits
+Chinon|Loire|rouge|Cabernet franc|2|5|12|15-16|3|3|4|Sec|Framboise, violette, poivron|Volaille, porc, charcuterie, chèvre
+Bourgueil|Loire|rouge|Cabernet franc|3|6|12|15-16|3|3|4|Sec|Fruits rouges, réglisse|Agneau, bœuf, porc
+Saumur-Champigny|Loire|rouge|Cabernet franc|1|4|9|14-16|2|2|4|Sec|Framboise, violette|Charcuterie, volaille, grillades
+Riesling d'Alsace|Alsace|blanc|Riesling|2|5|12|9-11|3|0|5|Sec|Citron, fleurs, pétrole noble|Choucroute, poisson, fruits de mer
+Gewurztraminer d'Alsace|Alsace|blanc|Gewurztraminer|1|4|9|9-11|4|0|2|Demi-sec|Litchi, rose, épices|Cuisine épicée, munster, foie gras
+Pinot gris d'Alsace|Alsace|blanc|Pinot gris|2|5|10|10-12|4|0|3|Demi-sec|Fumé, abricot, miel|Volaille, champignons, foie gras, porc
+Crémant d'Alsace|Alsace|bulles|Pinot blanc, pinot noir, chardonnay|0|1|3|7-9|2|0|4|Brut|Pomme, brioche, fleurs|Apéritif, fruits de mer, dessert aux fruits
+Champagne|Champagne|bulles|Pinot noir, meunier, chardonnay|1|4|10|8-10|3|0|5|Brut|Brioche, agrumes, pomme|Apéritif, fruits de mer, volaille à la crème
+Arbois|Jura|rouge|Poulsard, trousseau, pinot noir|1|4|8|14-15|2|1|4|Sec|Griotte, groseille, sous-bois|Charcuterie, volaille, comté
+Vin jaune du Jura|Jura|blanc|Savagnin|7|20|50|14-16|5|0|4|Sec|Noix, curry, pomme sèche|Volaille à la crème, comté, morilles
+Patrimonio|Corse|rouge|Nielluccio|3|6|11|16-17|4|3|3|Sec|Fruits rouges, maquis, épices|Agneau, gibier, charcuterie
+Barolo|Piémont|rouge|Nebbiolo|8|14|25|17-18|5|5|4|Sec|Rose, goudron, cerise|Truffe, gibier, bœuf braisé
+Chianti Classico|Toscane|rouge|Sangiovese|3|6|12|16-18|3|3|4|Sec|Cerise, cuir, herbes|Bœuf grillé, pâtes, fromage
+Rioja Reserva|Rioja|rouge|Tempranillo, garnacha|4|8|16|16-18|4|3|3|Sec|Vanille, fruits rouges, tabac|Agneau, porc, fromage affiné`.split('\n').map(l=>{const[n,region,type,cepages,a,b,c,temp,corps,tanins,acidite,sucre,aromes,accords]=l.split('|');return{n,region,type,cepages,g:[+a,+b,+c],temp,corps,tanins,acidite,sucre,aromes,accords}});
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const plat=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/[-’']/g,' ');
+const auj=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const an=()=>new Date().getFullYear();
+const date=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):''};
+const TYPES={rouge:['Rouge','#b52a54','#fff'],blanc:['Blanc','#dcc65c','#260d18'],rose:['Rosé','#ee9f98','#260d18'],bulles:['Effervescent','#efe6b4','#260d18'],liquoreux:['Liquoreux','#d98f2b','#260d18'],mute:['Vin doux muté','#8a4526','#fff']};
+const T=w=>TYPES[w.type]||TYPES.rouge;
+const FORCE={corps:['','Très léger','Léger','Moyen','Ample','Puissant'],tanins:['','Très souples','Souples','Présents','Tannique','Très tannique'],acidite:['','Très basse','Basse','Fraîche','Vive','Très vive'],boise:['','Discret','Léger','Présent','Marqué','Très marqué']};
+const NOMS={corps:'Corps',tanins:'Tanins',acidite:'Acidité',boise:'Boisé'};
+// clé, libellé, genre, large, options
+const BLOCS=[['Identité',[['nom','Domaine ou château','t',1],['appellation','Appellation','t',1,'dl-app'],['cuvee','Cuvée','t'],['millesime','Millésime','n'],['type','Type','s',0,Object.entries(TYPES).map(([k,v])=>[k,v[0]])],['classement','Classement','t'],['region','Région','t',0,'dl-reg'],['pays','Pays','t'],['cepages','Cépages','t',1]]],
+['En cave',[['qte','Bouteilles','n'],['format','Format','s',0,['37,5 cl','50 cl','75 cl','Magnum 1,5 l','Jéroboam 3 l'].map(x=>[x,x])],['ajout',"Date d'ajout",'d'],['emplacement','Emplacement','t'],['prix','Prix par bouteille (€)','n'],['degre','Degré (% vol.)','n']]],
+['Garde et dégustation',[['de','À boire dès','n'],['a',"Jusqu'en",'n'],['ideal','Année idéale','n'],['temp','Service (°C)','t'],['carafe','Aération','t',1]]],
+['Goût',[['sucre','Sucrosité','s',1,['','Brut nature','Extra-brut','Brut','Sec','Demi-sec','Moelleux','Doux'].map(x=>[x,x||'Non précisée'])],['corps','Corps','r',1],['tanins','Tanins','r',1],['acidite','Acidité','r',1],['boise','Boisé','r',1],['aromes','Arômes','t',1]]],
+['À table et notes',[['accords','Accords mets et vin','a',1],['notes','Notes personnelles','a',1]]]];
+const CHAMPS=BLOCS.flatMap(b=>b[1]),CLES=CHAMPS.map(c=>c[0]);
+$('dl-app').innerHTML=[...new Set(REPERES.map(r=>r.n))].map(n=>`<option value="${E(n)}">`).join('');
+$('dl-reg').innerHTML=[...new Set(REPERES.map(r=>r.region))].map(n=>`<option value="${E(n)}">`).join('');
+
+let vins=new Map,db,assets,pret=false,demo=false;
+const S={tab:'cave',q:'',f:{type:'',region:'',etat:'',sucre:'',tri:'boire'},met:'',fiche:null,form:null};
+let photos=[],auto=new Set;
+
+/* ---- état de garde ---- */
+function etat(w){const y=an(),d=+w.de,a=+w.a,i=+w.ideal;
+ if(!d&&!a)return['inconnu','Garde à préciser',5];
+ if(a&&y>a)return['passe','Garde dépassée',1];
+ if(d&&y<d)return['garde',`À garder jusqu'en ${d}`,4];
+ if(a&&y===a)return['vite','À boire cette année',0];
+ if(a&&a-y===1&&a-d>2)return['vite','À boire sans tarder',0];
+ if(i&&Math.abs(y-i)<=1)return['apogee',"À l'apogée",2];
+ return['pret',`Prêt, jusqu'en ${a||'?'}`,3]}
+const mur=w=>['vite','apogee','pret'].includes(etat(w)[0]);
+const titre=w=>w.nom||w.appellation||'Vin sans nom';
+const enCave=()=>[...vins.values()].filter(w=>+w.qte>0);
+const nb=l=>l.reduce((s,w)=>s+ +w.qte,0),bt=n=>n+(n>1?' bouteilles':' bouteille');
+const propre=o=>{const w={};for(const k of CLES)w[k]=typeof o[k]==='number'||typeof o[k]==='string'?String(o[k]).slice(0,3000):'';
+ if(!TYPES[w.type])w.type='rouge';w.qte=Math.max(0,parseInt(w.qte)||0);
+ w.photos=(Array.isArray(o.photos)?o.photos:[]).filter(p=>/^[\w-]{8,64}$/.test(p)).slice(0,4);
+ w.estime=(Array.isArray(o.estime)?o.estime:[]).filter(k=>CLES.includes(k));
+ w.journal=(Array.isArray(o.journal)?o.journal:[]).slice(-100).map(j=>({date:String(j.date||''),avis:String(j.avis||'').slice(0,1000)}));
+ return w};
+
+/* ---- enregistrement dans le téléphone (IndexedDB) ----
+   vins : une fiche par vin ; photos : images JPEG ; divers : brouillon de saisie et date de sauvegarde */
+const att=q=>new Promise((ok,ko)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
+const ouvreBase=()=>new Promise((ok,ko)=>{const q=indexedDB.open('ma-cave',1);q.onupgradeneeded=()=>['vins','photos','divers'].forEach(n=>q.result.createObjectStore(n));q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
+const mag=(n,ecrit)=>db.transaction(n,ecrit?'readwrite':'readonly').objectStore(n);
+const ecrire=(n,k,v)=>new Promise((ok,ko)=>{const t=db.transaction(n,'readwrite');v===undefined?t.objectStore(n).delete(k):t.objectStore(n).put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ko(t.error)});
+const lireBase=(n,k)=>att(mag(n).get(k));
+async function garder(id,w){const av=vins.get(id);vins.set(id,{...w,id});tout();if(demo)return true;
+ try{await ecrire('vins',id,{...w,id});await ecrire('divers','modif',Date.now());return true}catch(e){av?vins.set(id,av):vins.delete(id);tout();rate(e);return false}}
+async function oter(id){await copie('Avant une suppression');const av=vins.get(id);vins.delete(id);tout();if(demo)return;try{await ecrire('vins',id);await ecrire('divers','modif',Date.now());copies()}catch(e){vins.set(id,av);tout();rate(e)}}
+function rate(e){toast(e?.name==='QuotaExceededError'?'Le téléphone manque de place. Libérez de l\'espace et réessayez.':"L'enregistrement a échoué. Fermez puis rouvrez l'application.")}
+const urls=new Map;async function photo(id){if(!urls.has(id)){const b=await lireBase('photos',id);if(!b)return'';urls.set(id,URL.createObjectURL(new Blob([b],{type:'image/jpeg'})))}return urls.get(id)}
+let tt;function toast(m,lib,fn){$('toast')?.remove();const d=document.createElement('div');d.id='toast';d.setAttribute('role','status');const s=document.createElement('span');s.textContent=m;d.append(s);
+ if(lib){const b=document.createElement('button');b.type='button';b.textContent=lib;b.onclick=()=>{d.remove();fn()};d.append(b)}
+ (document.querySelector('dialog[open]')||document.body).append(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),lib?8000:5000)}
+function note(m,b){$('note').hidden=!m;$('noteT').textContent=m||'';if(b){const x=document.createElement('button');x.className='btn';x.style.cssText='flex:none;min-height:44px';x.textContent=b;x.dataset.a='findemo';$('noteT').append(x)}}
+
+/* ---- casier et liste ---- */
+const bouteille=w=>`<svg viewBox="0 0 26 64" aria-hidden="true"><path d="M10 1h6v17c0 5 7 6 7 14v27a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V32c0-8 7-9 7-14z" fill="${T(w)[1]}"/><path d="M10 1h6v12h-6z" fill="#260d18" opacity=".55"/><path d="M3 38h20v14H3z" fill="#fff" opacity=".88"/><path d="M6 24c-1 3-1 6-1 11" stroke="#fff" stroke-width="1.500" fill="none" opacity=".5"/></svg>`;
+const ligne=(w,plus)=>{const e=etat(w);return`<button class="vin" data-v="${E(w.id)}">${bouteille(w)}<span><b>${E(titre(w))}${w.millesime?' '+E(w.millesime):''}</b><small>${E([w.nom?w.appellation:'',w.cuvee,w.region].filter(Boolean).join(', '))}</small><small class="etat ${e[0]}">${E(e[1])}</small>${plus?`<small>${E(plus)}</small>`:''}</span><span class="q">${+w.qte}<i>${E(w.emplacement||'en cave')}</i></span></button>`};
+function filtrer(){const m=plat(S.q).split(/\s+/).filter(Boolean),f=S.f;
+ const l=enCave().filter(w=>(!f.type||w.type===f.type)&&(!f.region||w.region===f.region)&&(!f.sucre||(f.sucre==='tannique'?+w.tanins>=4:w.sucre===f.sucre))&&(!f.etat||(f.etat==='mur'?mur(w):etat(w)[0]===f.etat)));
+ const c={nom:(a,b)=>titre(a).localeCompare(titre(b),'fr'),boire:(a,b)=>etat(a)[2]-etat(b)[2]||(+a.a||9999)-(+b.a||9999),mill:(a,b)=>(+a.millesime||9999)-(+b.millesime||9999),ajout:(a,b)=>String(b.ajout).localeCompare(a.ajout),region:(a,b)=>String(a.region).localeCompare(b.region,'fr')||titre(a).localeCompare(titre(b),'fr')};
+ return l.filter(w=>{const t=plat([...CLES.map(k=>k==='type'?T(w)[0]:w[k])].join(' '));return m.every(x=>t.includes(x))}).sort(c[f.tri]||c.boire)}
+function casier(l){const W=$('casier').clientWidth-16;if(W<100)return;const n=Math.floor((W+4)/48),cul=[];
+ const ordre=Object.keys(TYPES);for(const w of [...l].sort((a,b)=>ordre.indexOf(a.type)-ordre.indexOf(b.type)))for(let i=0;i<+w.qte&&cul.length<500;i++)cul.push(w);
+ let h='',k=0,r=0;while(r<4||(k<cul.length&&r<6)){const c=r%2?n-1:n;h+='<div class="rang">';for(let i=0;i<c;i++){const w=cul[k++];h+=w?`<button class="cul${mur(w)?' mur':''}" style="--c:${T(w)[1]};--t:${T(w)[2]}" data-v="${E(w.id)}" aria-label="${E(titre(w)+' '+w.millesime)}">${E(String(w.millesime||'').slice(-2))}</button>`:'<span class="cul"></span>'}h+='</div>';r++}
+ $('casier').innerHTML=h;const reste=cul.length-k;
+ $('legende').textContent=cul.length?(l.some(mur)?'Capsule cerclée de jaune : à boire maintenant.':'Rien ne presse : aucune bouteille à ouvrir pour l\'instant.')+(reste>0?` ${bt(reste)} de plus dans la liste.`:''):''}
+function cave(){const t=enCave(),l=filtrer();
+ $('compte').textContent=!pret?'Ouverture de la cave…':t.length?`${bt(nb(t))}, ${t.length} ${t.length>1?'vins':'vin'}`:'Le casier attend sa première bouteille.';
+ casier(l);$('outils').hidden=!t.length;
+ const regs=[...new Set(t.map(w=>w.region).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+ const sel=(k,lib,o)=>`<select data-f="${k}" id="f-${k}-filtre" aria-label="${lib}" class="${S.f[k]&&k!=='tri'?'on':''}">${o.map(([v,x])=>`<option value="${E(v)}"${S.f[k]===v?' selected':''}>${E(x)}</option>`).join('')}</select>`;
+ if(!$('filtres').contains(document.activeElement))$('filtres').innerHTML=sel('type','Type',[['','Tous les types'],...Object.entries(TYPES).map(([k,v])=>[k,v[0]])])+sel('region','Région',[['','Toutes les régions'],...regs.map(r=>[r,r])])+sel('etat','Garde',[['','Toute garde'],['mur','À boire maintenant'],['garde','À garder'],['passe','Garde dépassée'],['inconnu','À préciser']])+sel('sucre','Goût',[['','Tous les goûts'],['tannique','Tannique'],...['Brut','Sec','Demi-sec','Moelleux','Doux'].map(x=>[x,x])])+sel('tri','Tri',[['boire','Tri : à boire d\'abord'],['nom','Tri : nom'],['mill','Tri : millésime'],['region','Tri : région'],['ajout','Tri : dernier ajout']]);
+ $('liste').innerHTML=!pret?'':!t.length?`<div class="vide"><h2>Commencez par une bouteille</h2><p class="soft">Photographiez son étiquette et vérifiez la fiche proposée, ou remplissez-la vous-même.</p><label class="btn fort" for="photo1">Photographier une étiquette</label><button class="btn" data-a="ajout">Saisir à la main</button><button class="btn" data-a="demo">Voir avec des exemples</button></div>`
+ :l.length?l.map(w=>ligne(w)).join(''):`<div class="vide"><h3>Aucun vin ne correspond</h3><button class="btn" data-a="raz">Effacer la recherche et les filtres</button></div>`}
+function boire(){const t=enCave().sort((a,b)=>(+a.a||9999)-(+b.a||9999)),g=[['vite','À boire sans tarder'],['passe','Garde dépassée : à goûter vite'],['apogee',"À l'apogée"],['pret','Prêts à boire'],['garde','Encore à garder'],['inconnu','Garde à préciser']];
+ $('v-boire').innerHTML=t.length?g.map(([k,n])=>{const l=t.filter(w=>etat(w)[0]===k);if(k==='garde')l.sort((a,b)=>a.de-b.de);return l.length?`<div class="groupe"><h2>${n}</h2>${l.map(w=>ligne(w,w.ideal?`Idéal en ${w.ideal}`:'')).join('')}</div>`:''}).join(''):'<div class="vide"><h3>Aucune bouteille en cave</h3></div>'}
+const METS={'Viande rouge':'boeuf|agneau|entrecote|daube|grillade|viande|steak|gigot|cote|roti','Volaille':'volaille|poulet|canard|coq|dinde|chapon|lapin|veau|pintade','Gibier':'gibier|chevreuil|sanglier|cerf|faisan','Poisson':'poisson|turbot|saumon|bar|cabillaud|bouillabaisse|lotte|sole','Fruits de mer':'fruits de mer|huitre|homard|ecrevisse|saint jacques|crevette|moule|langoustine|crabe','Fromage':'fromage|chevre|comte|roquefort|bleu|epoisses|munster|brebis','Charcuterie':'charcuterie|cassoulet|choucroute|porc|jambon|saucisson','Végétarien':'legume|champignon|ratatouille|truffe|salade|pates|morille','Cuisine épicée':'epice|curry|thai|tajine|indien','Foie gras':'foie gras','Dessert':'dessert|tarte|fruits|chocolat|gateau|melon','Apéritif':'aperitif'};
+function accorder(){$('mets').innerHTML=Object.keys(METS).map(m=>`<button class="btn${S.met===m?' on':''}" data-m="${m}" aria-pressed="${S.met===m}">${m}</button>`).join('');
+ $('sommelier').hidden=$('aideSom').hidden=!enCave().length;
+ const q=S.met;if(!q){$('accords').innerHTML='<p class="soft">Choisissez un plat : les vins de votre cave qui s\'accordent apparaissent ici, les plus prêts en premier.</p>';return}
+ const p=plat(q),rx=METS[q]?[METS[q]]:Object.values(METS).filter(r=>new RegExp(r).test(p)),mots=METS[q]?[]:p.split(/\s+/).filter(x=>x.length>3);
+ const l=enCave().map(w=>{const a=plat(w.accords);let s=mots.filter(m=>a.includes(m)).length*3+rx.filter(r=>new RegExp(r).test(a)).length*2;return[w,s]}).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||etat(a[0])[2]%4-etat(b[0])[2]%4);
+ $('accords').innerHTML=l.length?l.map(([w])=>ligne(w,w.accords)).join(''):`<p class="soft">Aucune fiche ne mentionne ce plat. Copiez votre cave pour Claude : il cherchera un accord parmi toutes vos bouteilles.</p>`}
+function bilan(){const t=enCave(),n=nb(t),v=t.reduce((s,w)=>s+(parseFloat(String(w.prix).replace(',','.'))||0)*w.qte,0);
+ const cpt=f=>{const m={};t.forEach(w=>{const k=f(w)||'Non précisée';m[k]=(m[k]||0)+ +w.qte});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ const bar=(l,c)=>{const M=Math.max(...l.map(x=>x[1]),1);return l.map(([k,x])=>`<div class="barre"><span>${E(c?TYPES[k][0]:k)}</span><i style="width:${x/M*100}%;${c?'--c:'+TYPES[k][1]:''}"></i><b>${x}</b></div>`).join('')};
+ const j=[...vins.values()].flatMap(w=>(w.journal||[]).map(x=>({...x,w}))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
+ $('stats').innerHTML=`<div class="chiffres"><div><b>${n}</b><span>${n>1?'bouteilles':'bouteille'}</span></div><div><b>${nb(t.filter(mur))}</b><span>à boire maintenant</span></div><div><b>${Math.round(v).toLocaleString('fr-FR')} €</b><span>prix d'achat connu</span></div></div>`+(n?`<h3>Par type</h3>${bar(cpt(w=>w.type),1)}<div class="bloc" style="gap:0"><h3>Par région</h3>${bar(cpt(w=>w.region))}</div>`:'')+`<div class="bloc" style="gap:0"><h3>Bouteilles ouvertes</h3>${j.length?j.map(x=>`<button class="vin" style="grid-template-columns:minmax(0,1fr)" data-v="${E(x.w.id)}"><span><b>${E(titre(x.w)+' '+x.w.millesime)}</b><small>${E(date(x.date))}</small>${x.avis?`<small class="etat">${E(x.avis)}</small>`:''}</span></button>`).join(''):'<p class="soft">Chaque bouteille ouverte depuis sa fiche sera notée ici.</p>'}</div>`}
+function tout(){document.querySelectorAll('.vue').forEach(v=>v.hidden=v.id!=='v-'+S.tab);document.querySelectorAll('[data-t]').forEach(b=>b.dataset.t===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('haut').hidden=S.tab!=='cave';document.querySelector('main').style.paddingTop=S.tab==='cave'?'':'var(--top)';
+ ({cave,boire,accords:accorder,bilan})[S.tab]();if(S.fiche&&!$('fiche').contains(document.activeElement?.closest?.('textarea')))fiche()}
+
+/* ---- fiche ---- */
+let supp=false,ouvre=false;
+function fiche(){const w=vins.get(S.fiche);if(!w){fermer($('fiche'));return}
+ const e=etat(w),y=an(),d=+w.de,a=+w.a,i=+w.ideal,est=k=>(w.estime||[]).includes(k);let piste='';
+ if(d&&a&&a>=d){const m=Math.min(+w.millesime||d,d,y),M=Math.max(a+1,y+1),x=v=>Math.max(0,Math.min(100,(v-m)/(M-m)*100)),b=+w.millesime;
+  piste=`<div class="piste"><i style="left:${x(d)}%;width:${x(a+1)-x(d)}%"></i><u style="left:${x(y)}%"></u><em style="left:${Math.max(12,Math.min(88,x(y)))}%">Aujourd'hui</em></div><div class="bornes"><span>Dès ${d}</span>${i?`<b>Idéal en ${i}</b>`:''}<span>Jusqu'en ${a}</span></div>${b&&a>=b?`<p class="soft">Conservation : ${Math.max(0,d-b)} à ${a-b} ans après la récolte${est('a')?', estimation':''}.</p>`:''}`}
+ const pr=Object.keys(NOMS).filter(k=>+w[k]).map(k=>`<span>${NOMS[k]}</span><i>${[1,2,3,4,5].map(n=>`<s class="${n<=w[k]?'p':''}"></s>`).join('')}</i><span>${FORCE[k][w[k]]||''}</span>`).join('');
+ const fx=[['Type',T(w)[0]],['Cépages',w.cepages],['Région',[w.region,w.pays].filter(Boolean).join(', ')],['Classement',w.classement],['Degré',w.degre&&w.degre+' % vol.'],['Service',w.temp&&w.temp+' °C'],['Aération',w.carafe],['Format',w.format],['Emplacement',w.emplacement],['Prix',w.prix&&w.prix+' €'],['Ajouté le',date(w.ajout)]].filter(x=>x[1]);
+ $('ficheC').innerHTML=`<div class="tete"><button data-a="ferme">Fermer</button><button data-a="modif">Modifier</button></div>${(w.photos||[]).map(p=>`<img class="photo" data-p="${E(p)}" src="${E(urls.get(p)||'')}" alt="Étiquette">`).slice(0,1).join('')}<div class="corps"><h2>${E(titre(w))}${w.millesime?' '+E(w.millesime):''}</h2><p class="soft">${E([w.nom?w.appellation:'',w.cuvee].filter(Boolean).join(', '))}</p>
+ <div class="temps"><h3>${E(e[1])}</h3>${piste}</div>
+ <div class="actions">${ouvre?`<div class="large ch"><label for="avis">Votre avis (facultatif)</label><textarea id="avis" rows="3" placeholder="Avec qui, avec quoi, qu'en avez-vous pensé ?"></textarea></div><button class="btn" data-a="nonouvre">Annuler</button><button class="btn fort" data-a="bue">Retirer une bouteille</button>`:`<button class="btn fort" data-a="ouvre"${+w.qte?'':' disabled'}>J'en ouvre une</button><button class="btn" data-a="plusun">Ajouter une bouteille</button><p class="large soft">${+w.qte?bt(+w.qte)+' en cave':'Plus aucune bouteille en cave'}</p>`}</div>
+ ${pr||w.sucre||w.aromes?`<section><h3>Goût</h3>${w.sucre?`<p>${E(w.sucre)}${+w.tanins>=4?', tannique':''}</p>`:''}<div class="profil">${pr}</div>${w.aromes?`<p>${E(w.aromes)}</p>`:''}</section>`:''}
+ ${w.accords?`<section><h3>À table</h3><p>${E(w.accords)}</p></section>`:''}
+ <section><h3>Détails</h3><dl>${fx.map(([k,v])=>`<dt>${k}</dt><dd>${E(v)}</dd>`).join('')}</dl>${w.estime?.length?'<p class="soft">Garde, goût ou accords contiennent des estimations. Corrigez-les dans la fiche si vous en savez plus.</p>':''}</section>
+ ${w.notes?`<section><h3>Notes</h3><p style="white-space:pre-wrap">${E(w.notes)}</p></section>`:''}
+ ${w.journal?.length?`<section><h3>Bouteilles ouvertes</h3>${[...w.journal].reverse().map(j=>`<div class="trace">${E(date(j.date))}${j.avis?`<p class="soft">${E(j.avis)}</p>`:''}</div>`).join('')}</section>`:''}
+ <section>${supp?`<p>Supprimer cette fiche, son historique et ses photos ?</p><div class="actions"><button class="btn" data-a="nonsupp">Garder</button><button class="btn fort" data-a="ouisupp">Supprimer</button></div>`:'<button class="btn" data-a="supp">Supprimer la fiche</button>'}</section></div>`;
+ const im=$('ficheC').querySelector('[data-p]');if(im&&!im.getAttribute('src')){im.removeAttribute('src');photo(im.dataset.p).then(u=>u?im.src=u:im.remove(),()=>im.remove())}}
+function montrer(d){if(!d.open)d.showModal();document.body.classList.add('fige')}
+function fermer(d){if(d.open)d.close()}
+for(const d of[$('fiche'),$('saisie')])d.addEventListener('close',()=>{const t=$('toast');if(t&&d.contains(t))(document.querySelector('dialog[open]')||document.body).append(t);if(d.id==='fiche'){S.fiche=null;supp=ouvre=false}else{S.form=null;clearTimeout(tb);if(db)ecrire('divers','brouillon').catch(()=>{});photos.forEach(p=>URL.revokeObjectURL(p.u));photos=[]}if(!document.querySelector('dialog[open]'))document.body.classList.remove('fige')});
+
+/* ---- saisie ---- */
+const val=k=>$('c-'+k).value.trim();
+function marque(k){$('e-'+k).hidden=!auto.has(k)}
+function pose(k,v,est){const c=$('c-'+k);if(!c||v===undefined||v===null||v==='')return;c.value=String(v);if(est)auto.add(k);else auto.delete(k);marque(k);if(c.type==='range')$('o-'+k).textContent=FORCE[k][c.value]||'Non précisé'}
+function saisir(id,vals,au){const w=vals||vins.get(id)||{type:'rouge',qte:1,format:'75 cl',pays:'France',ajout:auj()};S.form={id:id||null};auto=new Set(au||w.estime||[]);
+ $('titreSaisie').textContent=id?'Modifier le vin':'Nouveau vin';$('err').hidden=true;
+ $('champs').innerHTML=BLOCS.map(([t,l])=>`<fieldset><legend>${t}</legend>${l.map(([k,lib,g,L,o])=>{const v=w[k]??'',i=`id="c-${k}" name="${k}"`,lab=`<label for="c-${k}">${lib}<span class="est" id="e-${k}" hidden>estimé</span></label>`;
+  const c=g==='s'?`<select ${i}>${o.map(([a,b])=>`<option value="${E(a)}"${a===v?' selected':''}>${E(b)}</option>`).join('')}</select>`:g==='a'?`<textarea ${i} rows="3">${E(v)}</textarea>`:g==='r'?`<input ${i} type="range" min="0" max="5" step="1" value="${+v||0}">`:`<input ${i} type="${g==='d'?'date':'text'}" value="${E(v)}"${g==='n'?' inputmode="decimal"':''}${g==='t'&&o?` list="${o}"`:''} autocomplete="off">`;
+  return`<div class="ch${L?' l':''}${g==='r'?' r':''}">${lab}${c}${g==='r'?`<output id="o-${k}">${FORCE[k][+v]||'Non précisé'}</output>`:''}</div>`}).join('')}</fieldset>`).join('');
+ CLES.forEach(marque);$('colle').value='';vues();etatScan();montrer($('saisie'));$('saisie').scrollTop=0}
+const lire=()=>Object.fromEntries(CLES.map(k=>[k,val(k)]));
+/* iOS peut fermer l'application pendant qu'on est dans Claude : la saisie en cours est gardée. */
+let tb;async function brouillon(){clearTimeout(tb);if(!S.form||!db||demo)return;const f={id:S.form.id,typeMain:S.form.typeMain,v:lire(),auto:[...auto],aide:$('aide').open},l=photos.map(p=>p.b);
+ try{const ph=await Promise.all(l.map(b=>b.arrayBuffer()));if(S.form)await ecrire('divers','brouillon',{...f,photos:ph})}catch{}}
+const bientot=()=>{clearTimeout(tb);tb=setTimeout(brouillon,400)};
+document.addEventListener('visibilitychange',()=>document.hidden&&brouillon());$('saisie').addEventListener('input',bientot);
+function reperes(){const p=plat(val('appellation')),l=REPERES.filter(r=>plat(r.n)===p);if(!l.length)return;
+ const libre=k=>!val(k)||auto.has(k),r=(S.form.typeMain&&l.find(x=>x.type===val('type')))||(S.form.typeMain?null:l[0]);
+ if(libre('region'))pose('region',l[0].region,true);if(['Piémont','Toscane'].includes(l[0].region))pose('pays','Italie',true);else if(l[0].region==='Rioja')pose('pays','Espagne',true);
+ if(!r)return;if(!S.form.typeMain)pose('type',r.type);
+ for(const k of['cepages','temp','sucre','aromes','accords'])if(libre(k))pose(k,r[k],true);
+ for(const k of['corps','tanins','acidite'])if(auto.has(k)||!+val(k))pose(k,r[k],true);
+ const m=parseInt(val('millesime'))||(r.type==='bulles'?+String(val('ajout')).slice(0,4):0);if(m)['de','ideal','a'].forEach((k,i)=>libre(k)&&pose(k,m+r.g[i],true))}
+$('form').addEventListener('input',e=>{const k=e.target.name;if(!k)return;auto.delete(k);marque(k);if(e.target.type==='range')$('o-'+k).textContent=FORCE[k][e.target.value]||'Non précisé';if(k==='type')S.form.typeMain=true});
+$('form').addEventListener('change',e=>{if(['appellation','millesime','type'].includes(e.target.name))reperes()});
+$('form').addEventListener('submit',async e=>{e.preventDefault();const v=lire(),er=m=>{$('err').textContent=m;$('err').hidden=false};
+ if(!v.nom&&!v.appellation)return er('Indiquez au moins le domaine ou l\'appellation.');
+ for(const k of['millesime','de','ideal','a'])if(v[k]&&!/^(1[89]|2[01])\d\d$/.test(v[k]))return er('Les années s\'écrivent en quatre chiffres, comme 2019.');
+ if(v.de&&v.a&&+v.de>+v.a||v.ideal&&(v.de&&+v.ideal<+v.de||v.a&&+v.ideal>+v.a))return er('Vérifiez la garde : l\'année idéale doit tomber entre le début et la fin.');
+ if(!/^\d+$/.test(v.qte||'1'))return er('Le nombre de bouteilles doit être un nombre entier.');
+ const b=e.submitter||$('form').querySelector('button');b.disabled=true;b.textContent='Enregistrement…';
+ const neuf=!S.form.id,id=S.form.id||crypto.randomUUID(),av=vins.get(id),w=propre({...av,...v,qte:v.qte||'1',estime:[...auto].filter(k=>v[k]&&v[k]!=='0')});let perdu=false;
+ if(photos.length){if(assets&&!demo)for(const p of photos){try{w.photos=[...w.photos,(await assets.upload(p.b,{type:'image/jpeg'})).id].slice(-4)}catch{perdu=true}}else perdu=!demo}
+ const ok=await garder(id,w);b.disabled=false;b.textContent='Enregistrer dans la cave';if(!ok)return er("L'enregistrement n'a pas abouti. Votre saisie est toujours là, réessayez.");
+ fermer($('saisie'));if(S.fiche)fiche();toast(perdu?'Vin enregistré, mais sans la photo.':demo?'Ajouté aux exemples seulement.':'Vin enregistré.');
+ if(neuf&&!demo){await copie('Vin ajouté');copies();if($('auto').checked)await fichierAuto()}});
+
+/* ---- lecture d'étiquette ---- */
+function vues(){$('vues').hidden=!photos.length;$('vues').innerHTML=photos.map(p=>`<img src="${p.u}" alt="Photo de l'étiquette">`).join('');$('btnPhoto').textContent=photos.length?'Ajouter la contre-étiquette':"Photographier l'étiquette"}
+function etatScan(m){$('scanT').textContent=m||"L'appellation suffit souvent à préremplir la garde, le goût et les accords. La photo est gardée avec la fiche."}
+async function reduire(f){const u=URL.createObjectURL(f);try{const i=new Image;i.src=u;await i.decode();const k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),'image/jpeg',.85))}finally{URL.revokeObjectURL(u)}}
+async function choisir(e){const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(!S.form)saisir();
+ try{for(const f of fs.slice(0,3)){const b=await reduire(f);photos.push({b,u:URL.createObjectURL(b)})}photos=photos.slice(-3)}catch{return etatScan("Cette image n'a pas pu être ouverte. Essayez une autre photo.")}
+ vues();etatScan('Photo jointe à la fiche.');bientot()}
+$('photo1').onchange=$('photo2').onchange=choisir;
+async function copier(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';(document.querySelector('dialog[open]')||document.body).append(a);a.select();const f=document.execCommand('copy');a.remove();toast(f?ok:"La copie n'a pas fonctionné. Réessayez.")}}
+function consigne(){const v=lire(),connu=Object.fromEntries(Object.entries(v).filter(([k,x])=>x&&x!=='0'&&!auto.has(k)&&!['qte','ajout','emplacement','prix','notes','format','type','pays'].includes(k)));
+ return`Tu es sommelier. Je joins la photo de l'étiquette d'une bouteille de vin (et peut-être de la contre-étiquette). Lis-la et complète la fiche. Si aucune photo n'est jointe, sers-toi des informations saisies. Nous sommes en ${an()}.
+Informations déjà saisies : ${JSON.stringify(connu)}
+Réponds uniquement par un bloc de code contenant un objet JSON, en français, avec ces clés :
+{"nom":"domaine ou château","appellation":"","cuvee":"","millesime":"AAAA ou vide si absent","type":"rouge|blanc|rose|bulles|liquoreux|mute","classement":"","region":"région viticole","pays":"","cepages":"séparés par des virgules","degre":"nombre","format":"37,5 cl|50 cl|75 cl|Magnum 1,5 l|Jéroboam 3 l","de":"année dès laquelle le boire","ideal":"année de dégustation optimale","a":"dernière année conseillée","temp":"ex. 16-18","carafe":"conseil court","sucre":"Brut nature|Extra-brut|Brut|Sec|Demi-sec|Moelleux|Doux","corps":0,"tanins":0,"acidite":0,"boise":0,"aromes":"3 à 5 arômes","accords":"4 à 6 plats précis, séparés par des virgules","lu":["clés effectivement lues sur l'étiquette"]}
+Quand plusieurs valeurs sont séparées par |, choisis-en une seule. corps, tanins, acidite et boise vont de 0 à 5.
+N'invente jamais nom, cuvée, millésime, classement ni degré : laisse "" si tu ne les lis pas. Pour la garde, le goût, les cépages et les accords, estime d'après l'appellation, le producteur et le millésime. Sans millésime, laisse de, ideal et a vides sauf pour un effervescent.`}
+function analyse(t){const i=t.indexOf('{'),j=t.lastIndexOf('}');if(i<0||j<i)return null;t=t.slice(i,j+1);for(const x of[t,t.replace(/[“”«»]/g,'"').replace(/\u00a0/g,' ')])try{const o=JSON.parse(x);if(o&&typeof o==='object')return o}catch{}return null}
+function remplir(){const t=$('colle').value.trim();if(!t){etatScan("Collez d'abord la réponse de Claude.");$('colle').focus();return}
+ const r=analyse(t);let m;if(!r)m="Cette réponse n'est pas complète. Copiez tout le bloc renvoyé par Claude, de { jusqu'à }.";
+ else{const lu=new Set(Array.isArray(r?.lu)?r.lu:[]);let n=0;
+   for(const k of CLES){let x=r?.[k];if(['string','number'].indexOf(typeof x)<0||x==='')continue;x=String(x).trim();
+    const ch=CHAMPS.find(y=>y[0]===k),defaut=!S.form.id&&(k==='type'&&!S.form.typeMain||['pays','format'].includes(k));
+    if(['qte','ajout','emplacement','prix','notes'].includes(k))continue;
+    if(ch[2]==='s'&&!ch[4].some(o=>o[0]===x))continue;if(ch[2]==='r'){x=String(Math.max(0,Math.min(5,Math.round(+x)||0)));if(x==='0')continue}
+    if(['millesime','de','ideal','a'].includes(k)&&!/^\d{4}$/.test(x))continue;
+    const act=val(k);if(act&&act!=='0'&&!auto.has(k)&&!defaut)continue;pose(k,x,!lu.has(k)&&k!=='type');n++}
+   const dbl=!S.form.id&&enCave().find(w=>plat(titre(w))===plat(val('nom')||val('appellation'))&&plat(w.appellation)===plat(val('appellation'))&&plat(w.cuvee)===plat(val('cuvee'))&&w.millesime===val('millesime'));
+   m=n?'Fiche remplie. Vérifiez surtout le nom et le millésime ; les champs « estimé » viennent des connaissances de Claude, pas de l\'étiquette.':"Rien de nouveau n'a pu être ajouté. Vérifiez la réponse collée.";
+   if(dbl)toast('Ce vin est déjà en cave.','Voir sa fiche',()=>{fermer($('saisie'));voir(dbl.id)})
+  if(n){$('colle').value='';$('aide').open=false}bientot()}
+ etatScan(m);$('saisie').scrollTop=0}
+async function sommelier(){const q=$('plat').value.trim()||S.met;if(!q){$('accords').innerHTML='<p class="soft">Indiquez d\'abord un plat.</p>';$('plat').focus();return}
+ copier(`Tu es sommelier. Je vais servir : ${q}. Nous sommes en ${an()}. Voici ma cave, un vin par ligne :\n${enCave().slice(0,300).map(w=>'- '+[titre(w),w.appellation,w.cuvee,w.millesime,T(w)[0],w.cepages,w.sucre,'à boire '+(w.de||'?')+' à '+(w.a||'?'),w.emplacement&&'emplacement '+w.emplacement].filter(Boolean).join(', ')).join('\n')}\nPropose de 1 à 3 vins de cette liste, en tenant compte de l'accord et de la garde, avec une phrase d'explication pour chacun. S'il n'y a pas de bon accord, dis-le et indique quel style acheter.`,"Copié. Collez le texte dans l'app Claude.")}
+
+/* ---- exemples, export, restauration ---- */
+function exemples(){demo=true;vins=new Map;[['Domaine des Trois Chênes','Gevrey-Chambertin',-9,2,'A3',48],['Château Belle-Aubrée','Pauillac',-4,6,'B1',62],['Domaine du Vieux Gué','Chablis',-3,4,'C2',19],['Mas des Cigales','Bandol',-1,3,'C4',16],['Maison Lauriot','Champagne',-4,3,'D1',34],['Château Grand-Peyre','Sauternes',-14,2,'D2',45],['Domaine Hautefeuille','Chinon',-11,5,'A1',14],['Cave Saint-Roch','Gigondas',-1,4,'B3',24],['Domaine Kerval','Muscadet Sèvre et Maine',-2,6,'C1',11],['Clos des Oliviers','Banyuls',-8,1,'D3',28]].forEach(([nom,ap,d,qte,emplacement,prix],i)=>{const r=REPERES.find(x=>x.n===ap&&(ap!=='Bandol'||x.type==='rose')),m=an()+d;
+ vins.set('ex'+i,{...propre({...r,nom,appellation:ap,millesime:m,qte,emplacement,prix,pays:'France',format:'75 cl',ajout:auj(),de:m+r.g[0],ideal:m+r.g[1],a:m+r.g[2],estime:['de','a','ideal']}),id:'ex'+i})});note('Exemples fictifs, rien n\'est enregistré.','Quitter');tout()}
+async function quitter(){demo=false;try{dernier=(await att(mag('vins').getAll())).map(w=>({...propre(w),id:w.id}))}catch{}vins=new Map(dernier.map(w=>[w.id,w]));rappel();tout()}
+let dernier=[],faite=0,modif=0,aRevenir=0;
+/* Copie interne des fiches (sans photos), limitée aux 10 dernières. */
+async function copie(raison){if(demo||!db)return;try{const l=await lireBase('divers','copies')||[];l.unshift({t:Date.now(),raison,vins:[...vins.values()]});await ecrire('divers','copies',l.slice(0,10))}catch{}}
+async function copies(){if(!db)return;const l=await lireBase('divers','copies').catch(()=>null)||[];
+ $('copies').innerHTML=l.length?l.map(c=>`<div class="copie"><span>${E(new Date(c.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}<br><small class="soft">${E(c.raison)}, ${c.vins.length} ${c.vins.length>1?'fiches':'fiche'}</small></span><button class="btn${aRevenir===c.t?' fort':''}" data-a="revenir" data-n="${+c.t}">${aRevenir===c.t?'Remplacer la cave ?':'Revenir ici'}</button></div>`).join(''):'<p>Aucune copie pour le moment.</p>'}
+async function revenir(b){if(demo)return toast("Quittez d'abord les exemples.");const t=+b.dataset.n;if(aRevenir!==t){aRevenir=t;return copies()}aRevenir=0;
+ try{const c=(await lireBase('divers','copies')||[]).find(x=>x.t===t);if(!c)return copies();await copie('Avant un retour en arrière');
+  await new Promise((ok,ko)=>{const x=db.transaction('vins','readwrite'),m=x.objectStore('vins');m.clear();c.vins.forEach(w=>m.put(w,w.id));x.oncomplete=ok;x.onerror=x.onabort=()=>ko(x.error)});
+  vins=new Map(c.vins.map(w=>[w.id,w]));await ecrire('divers','modif',Date.now());tout();rappel();toast('Cave remise dans cet état.')}catch(e){rate(e);copies()}}
+/* Fichier léger au nom fixe, pour remplacer le précédent dans Fichiers. */
+function fichierAuto(){const l=[...vins.values()];return sauver('ma-cave-auto.json',JSON.stringify({version:2,date:auj(),vins:l}),'application/json',async()=>{await ecrire('divers',l.some(w=>w.photos?.length)?'sauvegardeAuto':'sauvegarde',Date.now()).catch(()=>{});rappel();toast('Vin et sauvegarde enregistrés.')})}
+$('auto').onchange=e=>ecrire('divers','sansAuto',!e.target.checked).catch(rate);
+async function rappel(){if(demo)return;let fAuto=0;const jour=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});try{faite=await lireBase('divers','sauvegarde')||0;modif=await lireBase('divers','modif')||0;fAuto=await lireBase('divers','sauvegardeAuto')||0;$('auto').checked=!await lireBase('divers','sansAuto')}catch{}copies();
+ const n=vins.size,vieux=n>=5&&modif>faite&&Date.now()-faite>30*864e5;
+ $('derniere').textContent=(faite?`Dernière sauvegarde complète : ${jour(faite)}.`:'Aucune sauvegarde complète pour le moment.')+(fAuto>faite?` Dernier fichier sans photos : ${jour(fAuto)}.`:'');
+ note(navigator.standalone===false?"Avant de saisir vos vins : touchez Partager, puis « Sur l'écran d'accueil », et ouvrez l'application par son icône.":vieux?'Pensez à créer une sauvegarde complète, photos comprises (onglet Bilan).':'')}
+/* Vrai si le fichier est parti vers la feuille de partage ou le dossier de téléchargement. */
+async function sauver(nom,data,type,suite){const f=new File([data],nom,{type});
+ if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f]});suite?.()}catch(e){if(e.name==='NotAllowedError')toast('Le fichier est prêt.','Enregistrer',()=>sauver(nom,data,type,suite));else if(e.name!=='AbortError')toast("Le fichier n'a pas pu être enregistré.")}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);suite?.()}
+const b64=b=>new Promise((ok,ko)=>{const l=new FileReader;l.onload=()=>ok(String(l.result).split(',')[1]);l.onerror=ko;l.readAsDataURL(new Blob([b]))});
+$('restaure').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(demo||!pret)return toast('Quittez d\'abord les exemples.');
+ try{const j=JSON.parse(await f.text());if(!Array.isArray(j.vins))throw 0;let sans=0;for(const[k,d]of Object.entries(j.photos||{}))if(/^[\w-]{8,64}$/.test(k)&&typeof d==='string')try{await ecrire('photos',k,Uint8Array.from(atob(d),c=>c.charCodeAt(0)).buffer)}catch{sans++}
+ const l=j.vins.filter(w=>w&&/^[\w-]{3,64}$/.test(w.id));let n=0;toast('Restauration en cours…');await copie('Avant une restauration');for(const w of l){if(!await garder(w.id,propre(w)))break;n++}toast(`${n} ${n>1?'fiches restaurées':'fiche restaurée'}${sans?', mais des photos manquent':''}.`)}catch{toast('Ce fichier n\'est pas une sauvegarde de cette cave.')}};
+
+/* ---- gestes ---- */
+function voir(id){S.fiche=id;supp=ouvre=false;fiche();montrer($('fiche'));$('fiche').scrollTop=0}
+const A={ajout:()=>pret||demo?saisir():toast('La cave est encore en cours d\'ouverture.'),demo:exemples,findemo:quitter,
+ raz(){S.q='';$('cherche').value='';S.f={type:'',region:'',etat:'',sucre:'',tri:S.f.tri};document.activeElement?.blur();tout()},
+ ferme:e=>fermer(e.closest('dialog')),modif:()=>saisir(S.fiche),consigne:()=>copier(consigne(),"Consigne copiée. Ouvrez l'app Claude et collez-la avec la photo."),remplir,sommelier,revenir,
+ ouvre(){ouvre=true;fiche()},nonouvre(){ouvre=false;fiche()},supp(){supp=true;fiche()},nonsupp(){supp=false;fiche()},
+ bue(){const w=vins.get(S.fiche),id=w.id;ouvre=false;const avis=$('avis').value.trim();document.activeElement?.blur();garder(id,{...w,qte:w.qte-1,journal:[...(w.journal||[]),{date:auj(),avis}].slice(-100)});fiche();toast('Bouteille retirée de la cave.','Annuler',()=>garder(id,w))},
+ plusun(){const w=vins.get(S.fiche);garder(w.id,{...w,qte:+w.qte+1})},
+ ouisupp(){const w=vins.get(S.fiche);fermer($('fiche'));oter(w.id);if(assets&&!demo)(w.photos||[]).forEach(p=>assets.delete(p).catch(()=>{}));toast('Fiche supprimée.')},
+ csv(){const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};sauver('ma-cave.csv','\ufeff'+[CHAMPS.map(c=>q(c[1])),...[...vins.values()].map(w=>CLES.map(k=>q(k==='type'?T(w)[0]:w[k])))].map(l=>l.join(';')).join('\r\n'),'text/csv')},
+ async json(){if(demo)return toast("Quittez d'abord les exemples.");const l=[...vins.values()],ph={};try{for(const p of l.flatMap(w=>w.photos||[])){const b=await lireBase('photos',p);if(b)ph[p]=await b64(b)}}catch{return toast("La sauvegarde n'a pas pu être préparée.")}
+  sauver('ma-cave-'+auj()+'.json',JSON.stringify({version:2,date:auj(),vins:l,photos:ph}),'application/json',async()=>{await ecrire('divers','sauvegarde',Date.now()).catch(()=>{});rappel();toast('Sauvegarde créée.')})}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-t],[data-v],[data-m]');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.a)A[d.a]?.(b);else if(d.t){S.tab=d.t;tout();scrollTo(0,0)}else if(d.v)voir(d.v);else if(d.m){S.met=S.met===d.m?'':d.m;$('plat').value='';accorder()}});
+$('cherche').oninput=e=>{S.q=e.target.value;cave()};
+$('filtres').onchange=e=>{S.f[e.target.dataset.f]=e.target.value;e.target.blur();cave()};
+$('formPlat').onsubmit=e=>{e.preventDefault();S.met=$('plat').value.trim();$('plat').blur();accorder()};
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('casier').clientWidth;if(w&&w!==lw){lw=w;casier(filtrer())}});ro.observe($('casier'));
+
+/* ---- démarrage ---- */
+async function ouvrir(){tout();
+ try{db=await ouvreBase();assets={async upload(b){const id=crypto.randomUUID();await ecrire('photos',id,await b.arrayBuffer());return{id}},delete:id=>ecrire('photos',id)};
+  dernier=(await att(mag('vins').getAll())).map(w=>({...propre(w),id:w.id}))}
+ catch{$('compte').textContent="La mémoire du téléphone n'est pas accessible.";note("L'application ne peut rien enregistrer ici. Quittez la navigation privée, puis rouvrez-la.");return}
+ pret=true;if(!demo){vins=new Map(dernier.map(w=>[w.id,w]));tout()}rappel();navigator.storage?.persist?.().catch(()=>{});
+ const b=await lireBase('divers','brouillon').catch(()=>null);
+ if(b?.v&&!S.form&&(b.photos?.length||b.v.nom||b.v.appellation||b.aide)){saisir(b.id&&vins.has(b.id)?b.id:null,b.v,b.auto);S.form.typeMain=b.typeMain;$('aide').open=!!b.aide;photos=(b.photos||[]).map(x=>{const f=new Blob([x],{type:'image/jpeg'});return{b:f,u:URL.createObjectURL(f)}});vues();etatScan('Votre saisie en cours a été retrouvée.')}}
+$('installer').hidden=navigator.standalone===true;
+ouvrir();
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>

@@ -1,0 +1,2 @@
+{"name":"Ma cave à vins","short_name":"Ma cave","lang":"fr","start_url":"./","scope":"./","display":"standalone","background_color":"#4b0f26","theme_color":"#4b0f26",
+"icons":[{"src":"icone-192.png","sizes":"192x192","type":"image/png"},{"src":"icone-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
